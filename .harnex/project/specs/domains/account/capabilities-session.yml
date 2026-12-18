@@ -56,3 +56,26 @@ capabilities:
     permissions:
       - role: visitor
         notes: Offered beside email and password.
+
+  - name: account.sign_in_with_google
+    description: >
+      Sign in with Google in the system authentication sheet. The app runs
+      Google's OAuth code flow with PKCE as an installed iOS client and hands
+      the backend Google's ID token; the backend verifies it and answers with
+      the same token pair a password sign-in returns, creating or linking the
+      account as needed.
+    actor: visitor
+    implemented_by: packages/client/src/auth/googleSignIn.ts
+    parameters:
+      required: [identityToken, nonce]
+    preconditions:
+      - the binary carries the Google authentication module
+      - the binary was built with a Google iOS client id
+    postconditions:
+      - a session is established with a refresh token
+      - a Google account maps to exactly one account
+      - an account with the same verified email is linked, not duplicated
+      - cancelling leaves no session and reports no error
+    permissions:
+      - role: visitor
+        notes: Offered beside Apple and email and password.

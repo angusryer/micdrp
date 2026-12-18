@@ -49,18 +49,12 @@ cronAdd("refresh_tokens_prune", "17 4 * * *", () => {
   require(`${__hooks}/lib/session.js`).prune();
 });
 
-// Sign in with Apple (INV-ACCOUNT-024..026). Answered as an oauth2 sign-in so
-// the hook above starts a refresh token line for it.
+// Sign in with Apple (INV-ACCOUNT-024..026) and Google (028..030). Answered as
+// an oauth2 sign-in so the hook above starts a refresh token line for it.
 routerAdd("POST", "/api/micdrp/session/apple", (e) => {
-  const apple = require(`${__hooks}/lib/apple.js`);
-  const body = e.requestInfo().body;
-  const claims = apple.verifiedClaims(String(body.identityToken || ""), body.nonce);
-  if (!claims) {
-    throw new UnauthorizedError("Apple did not vouch for this sign-in.");
-  }
-  const user = apple.accountFor(claims, String(body.name || "").trim());
-  if (!user) {
-    throw new BadRequestError("Apple did not share a verified email for a new account.");
-  }
-  return $apis.recordAuthResponse(e, user, "oauth2", {});
+  return require(`${__hooks}/lib/identity.js`).signIn(e, "apple");
+});
+
+routerAdd("POST", "/api/micdrp/session/google", (e) => {
+  return require(`${__hooks}/lib/identity.js`).signIn(e, "google");
 });

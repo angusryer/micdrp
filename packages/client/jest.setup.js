@@ -328,8 +328,12 @@ jest.mock('./src/specs/NativeInstallInfo', () => ({
   default: { getReceiptName: jest.fn(() => '') }
 }));
 
-// No binary in a test carries the Apple module unless the test says so
-// (INV-ACCOUNT-027); tests that need it mock this with a native stand-in.
+// No binary in a test carries the Apple or Google module unless the test says so
+// (INV-ACCOUNT-027, 031); tests that need it mock this with a native stand-in.
+jest.mock('./src/specs/NativeGoogleSignIn', () => ({
+  __esModule: true,
+  default: null
+}));
 jest.mock('./src/specs/NativeAppleSignIn', () => ({
   __esModule: true,
   default: null

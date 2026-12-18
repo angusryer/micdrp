@@ -24,10 +24,8 @@ import React, {
 import { AppErrorCode, appError, type SessionMetaDto } from 'shared';
 
 import { backend, COLLECTIONS, type UserRecord } from '../lib/backend';
-import {
-  type AppleOutcome,
-  signInWithApple as appleSignIn
-} from './appleSignIn';
+import { type IdentityProvider, PROVIDERS } from './identityProviders';
+import { type ProviderOutcome } from './identitySession';
 import { loadRefreshToken, storeRefreshToken } from './refreshToken';
 import { endLine } from './renewSession';
 import { hasSession } from './sessionState';
@@ -48,8 +46,8 @@ export interface AuthContextValue {
   loading: boolean;
   signIn(email: string, password: string): Promise<void>;
   signUp(email: string, password: string): Promise<void>;
-  /** Show the Apple sheet and sign in; resolves `cancelled` when dismissed. */
-  signInWithApple(): Promise<AppleOutcome>;
+  /** Show the provider's sheet and sign in; resolves `cancelled` when dismissed. */
+  signInWith: (provider: IdentityProvider) => Promise<ProviderOutcome>;
   signOut(): Promise<void>;
   /** Email the user a password-reset link. */
   resetPassword(email: string): Promise<void>;
@@ -148,13 +146,19 @@ export function AuthProvider({
     []
   );
 
-  const signInWithApple = useCallback(async (): Promise<AppleOutcome> => {
-    try {
-      return await appleSignIn();
-    } catch (error) {
-      throw toAppError(error, 'Sign in with Apple failed.');
-    }
-  }, []);
+  const signInWith = useCallback(
+    async (provider: IdentityProvider): Promise<ProviderOutcome> => {
+      try {
+        return await PROVIDERS[provider].signIn();
+      } catch (error) {
+        throw toAppError(
+          error,
+          `Sign in with ${PROVIDERS[provider].label} failed.`
+        );
+      }
+    },
+    []
+  );
 
   const signOut = useCallback(async (): Promise<void> => {
     // The line ends on the backend best effort (INV-ACCOUNT-022). Clearing the
@@ -180,11 +184,11 @@ export function AuthProvider({
       loading,
       signIn,
       signUp,
-      signInWithApple,
+      signInWith,
       signOut,
       resetPassword
     }),
-    [session, loading, signIn, signUp, signInWithApple, signOut, resetPassword]
+    [session, loading, signIn, signUp, signInWith, signOut, resetPassword]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

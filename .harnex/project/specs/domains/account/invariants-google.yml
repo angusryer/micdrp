@@ -1,0 +1,45 @@
+invariants:
+  - id: INV-ACCOUNT-028
+    description: A Google sign-in is believed only when Google's signature says so
+    severity: critical
+    check: >
+      The backend accepts a Google ID token only when its RS256 signature
+      verifies against Google's published keys, its issuer is Google
+      (https://accounts.google.com or accounts.google.com), its audience is
+      this app's Google iOS client id, it has not expired, and its nonce is
+      the SHA-256 of the nonce the app sent beside it. The verification is
+      the one INV-ACCOUNT-024 describes, shared, not a second copy. Verified
+      against a running backend with a key server standing in for Google: a
+      good token signs in, and a wrong key, audience, issuer, nonce, and an
+      expired token are each refused.
+
+  - id: INV-ACCOUNT-029
+    description: One Google account is one account, and an existing account is kept
+    severity: critical
+    check: >
+      A Google sign-in finds the account already linked to that Google
+      subject. Failing that, when Google vouches for the email and an account
+      with that email exists, the Google subject is linked to it, so a singer
+      who signed up with a password or with Apple keeps their notes. Failing
+      both, an account is created, verified, with no password anyone knows.
+      An account already linked to another Google subject is not taken over.
+      Verified the way INV-ACCOUNT-025 is, against Google tokens.
+
+  - id: INV-ACCOUNT-030
+    description: A Google sign-in is a sign-in like any other
+    severity: major
+    check: >
+      It returns an access token and a refresh token, and everything
+      INV-ACCOUNT-016..023 says about them holds. Verified by refreshing the
+      token a Google sign-in returned.
+
+  - id: INV-ACCOUNT-031
+    description: The Google button appears only where it can work
+    severity: major
+    check: >
+      The sign-in screen offers Sign in with Google only on a binary that
+      carries the native module and was built with a Google iOS client id.
+      A bundle delivered over the air to an older binary shows no Google
+      button. Cancelling the Google sheet is not an error and shows none.
+      Verified by rendering the screen with the module absent and present,
+      and by cancelling.

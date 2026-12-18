@@ -35,6 +35,7 @@
 		A1B2C3D400000000000000C0 /* ScreenWakeModule.mm in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D400000000000000C1 /* ScreenWakeModule.mm */; };
 		AA11BB22CC33DD44EE55FF66 /* InstallInfoModule.mm in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FF77 /* InstallInfoModule.mm */; };
 		AB11BB22CC33DD44EE55FF66 /* AppleSignInModule.mm in Sources */ = {isa = PBXBuildFile; fileRef = AB11BB22CC33DD44EE55FF77 /* AppleSignInModule.mm */; };
+		AC11BB22CC33DD44EE55FF66 /* GoogleSignInModule.mm in Sources */ = {isa = PBXBuildFile; fileRef = AC11BB22CC33DD44EE55FF77 /* GoogleSignInModule.mm */; };
 		AB11BB22CC33DD44EE55FFAA /* AuthenticationServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AB11BB22CC33DD44EE55FFBB /* AuthenticationServices.framework */; };
 /* End PBXBuildFile section */
 
@@ -95,7 +96,9 @@
 		AA11BB22CC33DD44EE55FF77 /* InstallInfoModule.mm */ = {isa = PBXFileReference; includeInIndex = 1; path = InstallInfoModule.mm; sourceTree = "<group>"; };
 		AA11BB22CC33DD44EE55FF88 /* InstallInfoModule.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = InstallInfoModule.h; sourceTree = "<group>"; };
 		AB11BB22CC33DD44EE55FF77 /* AppleSignInModule.mm */ = {isa = PBXFileReference; includeInIndex = 1; path = AppleSignInModule.mm; sourceTree = "<group>"; };
+		AC11BB22CC33DD44EE55FF77 /* GoogleSignInModule.mm */ = {isa = PBXFileReference; includeInIndex = 1; path = GoogleSignInModule.mm; sourceTree = "<group>"; };
 		AB11BB22CC33DD44EE55FF88 /* AppleSignInModule.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = AppleSignInModule.h; sourceTree = "<group>"; };
+		AC11BB22CC33DD44EE55FF88 /* GoogleSignInModule.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = GoogleSignInModule.h; sourceTree = "<group>"; };
 		AB11BB22CC33DD44EE55FF99 /* micdrp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = micdrp.entitlements; path = micdrp/micdrp.entitlements; sourceTree = "<group>"; };
 		AB11BB22CC33DD44EE55FFBB /* AuthenticationServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AuthenticationServices.framework; path = System/Library/Frameworks/AuthenticationServices.framework; sourceTree = SDKROOT; };
 		ACE2C527E1C9B83EBBBB7DA4 /* ring_buffer.cpp */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.cpp.cpp; name = ring_buffer.cpp; path = ../cpp/dsp/ring_buffer.cpp; sourceTree = "<group>"; };
@@ -168,7 +171,9 @@
 				AA11BB22CC33DD44EE55FF88 /* InstallInfoModule.h */,
 				AA11BB22CC33DD44EE55FF77 /* InstallInfoModule.mm */,
 				AB11BB22CC33DD44EE55FF88 /* AppleSignInModule.h */,
+				AC11BB22CC33DD44EE55FF88 /* GoogleSignInModule.h */,
 				AB11BB22CC33DD44EE55FF77 /* AppleSignInModule.mm */,
+				AC11BB22CC33DD44EE55FF77 /* GoogleSignInModule.mm */,
 				DF912EB0FAD01209D28881AA /* mpm.cpp */,
 				ACE2C527E1C9B83EBBBB7DA4 /* ring_buffer.cpp */,
 				879036582854690EBECA5046 /* pitch_engine.cpp */,
@@ -528,6 +533,7 @@
 				64FE505DA0AB8147C0E9A420 /* AudioEngineModule.mm in Sources */,
 				AA11BB22CC33DD44EE55FF66 /* InstallInfoModule.mm in Sources */,
 				AB11BB22CC33DD44EE55FF66 /* AppleSignInModule.mm in Sources */,
+				AC11BB22CC33DD44EE55FF66 /* GoogleSignInModule.mm in Sources */,
 				1933D748D5F3E4026E5387AA /* mpm.cpp in Sources */,
 				27B44E0411942958E76CBDED /* ring_buffer.cpp in Sources */,
 				8EA8AA89BF7B9D7F006716EB /* pitch_engine.cpp in Sources */,

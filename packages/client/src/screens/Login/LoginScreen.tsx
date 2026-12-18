@@ -1,5 +1,5 @@
 /**
- * LoginScreen — Sign in with Apple, and email/password, over `useAuth`.
+ * LoginScreen — Sign in with Apple or Google, and email/password, over `useAuth`.
  *
  * One screen, two modes (sign in / sign up) toggled in place. Submits through
  * the auth context; on success the navigator swaps to the main stack reactively
@@ -24,6 +24,7 @@ import { useAuth } from '../../auth';
 import { useTheme } from '../../theme';
 import { errorMessage } from '../../utilities/errorMessage';
 import AppleSignInButton from './AppleSignInButton';
+import GoogleSignInButton from './GoogleSignInButton';
 
 type Mode = 'signIn' | 'signUp';
 
@@ -116,6 +117,8 @@ export default function LoginScreen(): React.JSX.Element {
           </Text>
 
           <AppleSignInButton isDisabled={submitting} onError={setError} />
+          <GoogleSignInButton isDisabled={submitting} onError={setError} />
+          <View style={styles.providerGap} />
 
           <TextInput
             style={inputStyle}
@@ -217,6 +220,7 @@ export default function LoginScreen(): React.JSX.Element {
 }
 
 const styles = StyleSheet.create({
+  providerGap: { height: 8 },
   safe: {
     flex: 1
   },
