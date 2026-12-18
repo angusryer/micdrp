@@ -38,7 +38,7 @@ if [ "${1:-}" = "--superuser" ]; then
 fi
 
 export APPLE_AUDIENCE="${APPLE_AUDIENCE:-io.greenlyre.micdrp}"
-export GOOGLE_AUDIENCE="${GOOGLE_AUDIENCE:-micdrp-test.apps.googleusercontent.com}"
+export GOOGLE_AUDIENCE="${GOOGLE_AUDIENCE:-620686708219-gcfgai0tg571g70l4cev2jtqe2o4ob9o.apps.googleusercontent.com}"
 
 exec "$BIN" serve \
   --http="${PB_HTTP:-127.0.0.1:8090}" \

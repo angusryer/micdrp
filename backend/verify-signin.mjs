@@ -14,7 +14,7 @@ import { createServer } from 'node:http';
 const BASE = process.env.BACKEND_URL ?? 'http://127.0.0.1:8090';
 const PROVIDERS = {
   apple: { iss: 'https://appleid.apple.com', aud: 'io.greenlyre.micdrp', verified: 'true' },
-  google: { iss: 'https://accounts.google.com', aud: 'micdrp-test.apps.googleusercontent.com', verified: true }
+  google: { iss: 'https://accounts.google.com', aud: '620686708219-gcfgai0tg571g70l4cev2jtqe2o4ob9o.apps.googleusercontent.com', verified: true }
 };
 const name = process.argv[2] ?? 'apple';
 const provider = PROVIDERS[name];
