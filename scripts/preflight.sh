@@ -83,7 +83,10 @@ rm -rf "$DSP_OUT"
 
 if [ -n "$WITH_PODS" ]; then
   step "pods"
-  (cd packages/client/ios && bundle exec pod install 2>/dev/null || pod install)
+  # Not `bundle exec`: Gemfile.lock pins CocoaPods 1.12, which cannot read
+  # current podspecs (`visionos`), and a failed install left stale Pods that
+  # linked without FFmpeg. A pod failure stops the gate here.
+  (cd packages/client/ios && pod install) || fail "pod install failed"
 fi
 
 if [ -n "$WITH_BUILD" ]; then
