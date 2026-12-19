@@ -33,6 +33,7 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "bend.h"
 #include "sample_stream.h"
 #include <vector>
 
@@ -144,6 +145,9 @@ struct ScheduledNote {
   int sampleSlot = -1;
   /// How far into that audio to begin, in frames. Where a take resumes from.
   std::int64_t sourceFrame = 0;
+  /// Where a tone's pitch travels while it sounds; empty for a held pitch
+  /// (INV-NOTES-274). Last again, for the same reason.
+  BendPath bend;
 };
 
 /**
@@ -275,6 +279,9 @@ class Synth {
     Bus bus = Bus::Melody;
     float phase = 0.0f;      ///< 0..1, turns per sample accumulated
     float phaseStep = 0.0f;
+    /// The held pitch's step; phaseStep follows the bend around it.
+    float baseStep = 0.0f;
+    BendPath bend;
     std::int64_t startSample = 0;
     std::int64_t endSample = 0;
     float envelope = 0.0f;   ///< current gain, ramped to avoid clicks

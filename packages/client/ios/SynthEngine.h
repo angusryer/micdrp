@@ -46,6 +46,15 @@ NS_ASSUME_NONNULL_BEGIN
             startMs:(double)startMs
               endMs:(double)endMs;
 
+/// Schedule one tone whose pitch follows a path (INV-NOTES-274): `bendAtMs`
+/// absolute on this engine's clock, `bendSemitones` off `frequencyHz`.
+- (void)scheduleBus:(double)bus
+        frequencyHz:(double)frequencyHz
+            startMs:(double)startMs
+              endMs:(double)endMs
+           bendAtMs:(NSArray<NSNumber *> *)bendAtMs
+      bendSemitones:(NSArray<NSNumber *> *)bendSemitones;
+
 /// Decode a recorded take into slot `slot`, ready to be scheduled like any
 /// other sound (INV-NOTES-133). Returns its length in ms, or -1 with `error`
 /// set. Blocking: call it off the main thread.

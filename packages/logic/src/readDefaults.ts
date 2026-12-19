@@ -32,6 +32,12 @@ export const READ_DEFAULTS = {
     maxJoinGapMs: 40,
     minMoveSemitones: 0.1
   },
+  /** How a bend's path and a slide between notes are read (INV-PITCH-030/031). */
+  trace: {
+    slideGapMs: 300,
+    maxTransitMs: 220,
+    maxBreakMs: 40
+  },
   percussion: {
     minLevelDb: -45,
     maxDurationMs: 140,

@@ -490,7 +490,47 @@ void aSilentBusStillPassesTime() {
         "the position advances with every bus silent");
 }
 
+/// Rising zero crossings per second over a span: the pitch it sounded.
+double pitchOver(const std::vector<float>& out, std::size_t from, std::size_t to) {
+  int crossings = 0;
+  for (std::size_t i = from + 1; i < to; ++i) {
+    if (out[i - 1] < 0.0f && out[i] >= 0.0f) {
+      ++crossings;
+    }
+  }
+  return crossings * kRate / static_cast<double>(to - from);
+}
+
+// INV-NOTES-274: one voice whose pitch follows the path, not a run of tones.
+void aBentToneFollowsItsPath() {
+  Synth synth;
+  synth.configure(kRate);
+  ScheduledNote note{Bus::Melody, 440.0f, 0, 48000};
+  // Held at 440 for a quarter second, then up an octave by half way.
+  note.bend.count = 2;
+  note.bend.points[0] = {12000, 0.0f};
+  note.bend.points[1] = {24000, 12.0f};
+  synth.schedule(note);
+  const auto out = renderAll(synth, 48000);
+  const double early = pitchOver(out, 2000, 11000);
+  const double late = pitchOver(out, 26000, 46000);
+  check(std::fabs(early - 440.0) < 10.0, "a bent tone starts at its held pitch");
+  check(std::fabs(late - 880.0) < 15.0, "a bent tone arrives where its path ends");
+  check(synth.activeVoices() <= 1, "a bent tone is one voice throughout");
+}
+
+void anUnbentToneHoldsItsPitch() {
+  Synth synth;
+  synth.configure(kRate);
+  synth.schedule({Bus::Melody, 440.0f, 0, 48000});
+  const auto out = renderAll(synth, 48000);
+  check(std::fabs(pitchOver(out, 26000, 46000) - 440.0) < 10.0,
+        "a tone with no path holds its pitch");
+}
+
 int main() {
+  aBentToneFollowsItsPath();
+  anUnbentToneHoldsItsPitch();
   soundsWhatWasScheduled();
   silentBeforeAndAfter();
   oneClockForEveryBus();

@@ -24,6 +24,7 @@ import {
 } from '@shopify/react-native-skia';
 
 import { BAR_RULE, BEAT_RULE, BOUNDARY_OPACITY } from './metreLines';
+import { writeBends } from './melodyBends';
 import { writePickupHatch } from './pickupHatch';
 import { useTheme } from '../theme';
 import {
@@ -83,6 +84,11 @@ export interface MelodyViewProps {
    */
   underlay?: readonly MelodyNote[];
   underlayColor?: string;
+  /**
+   * Trace each bent note's path over its bar (INV-NOTES-273). On unless
+   * told otherwise; turning it off changes nothing but what is drawn.
+   */
+  showBends?: boolean;
 }
 
 export function MelodyView({
@@ -98,7 +104,8 @@ export function MelodyView({
   countedNotes = 0,
   underlay,
   underlayColor,
-  pickupEndsMs
+  pickupEndsMs,
+  showBends = true
 }: MelodyViewProps): React.JSX.Element {
   const { colors } = useTheme();
   const barColor = color ?? colors.primary500;
@@ -160,6 +167,17 @@ export function MelodyView({
   ]);
 
   const radius = Math.min(4, height / 16);
+
+  // Every bend in one path: a long take at a close zoom is many of them, and
+  // each drawn alone is a node of its own.
+  const bends = useMemo(() => {
+    if (!showBends) {
+      return null;
+    }
+    const path = Skia.Path.Make();
+    return writeBends(path, layout.rects, layout.pitchAxis) ? path : null;
+  }, [showBends, layout.rects, layout.pitchAxis]);
+  const bendWidth = Math.max(1.5, (layout.rects[0]?.height ?? 4) * 0.4);
 
   return (
     <View style={[styles.wrap, { width: drawnWidth, height }]}>
@@ -258,6 +276,19 @@ export function MelodyView({
             />
           );
         })}
+        {/* Over the bars: the bend is how the note was sung, and the bar
+            is what it was rounded to (INV-NOTES-273). */}
+        {bends != null ? (
+          <Path
+            path={bends}
+            style="stroke"
+            strokeWidth={bendWidth}
+            strokeCap="round"
+            strokeJoin="round"
+            color={barColor}
+            opacity={0.85}
+          />
+        ) : null}
       </Canvas>
     </View>
   );

@@ -26,11 +26,22 @@ export type PlaybackMode = 'as-sung' | 'as-notated';
  * detector's doing rather than notation's.
  */
 export function asSung(notes: readonly NoteEvent[]): TargetNote[] {
-  return notes.map((note) => ({
-    midi: note.midi + note.cents / 100,
-    startMs: note.startMs,
-    endMs: note.endMs
-  }));
+  return notes.map((note) => {
+    const tone: TargetNote = {
+      midi: note.midi + note.cents / 100,
+      startMs: note.startMs,
+      endMs: note.endMs
+    };
+    // The bend is heard as sung and not as written: written down, a note is
+    // the pitch it was rounded to (INV-NOTES-274).
+    if (note.bend != null && note.bend.length > 0) {
+      tone.glide = note.bend.map((p) => ({
+        atMs: note.startMs + p.at * (note.endMs - note.startMs),
+        semitones: p.semitones
+      }));
+    }
+    return tone;
+  });
 }
 
 /**

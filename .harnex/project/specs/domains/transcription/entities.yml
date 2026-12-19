@@ -32,6 +32,14 @@ entities:
         required: true
         description: Mean detection confidence across the frames of this note.
         constraints: ["is within 0 and 1 inclusive"]
+      - name: bend
+        type: array
+        required: false
+        description: >
+          The path the pitch took, absent where it held (INV-PITCH-030).
+          Each point is {at, semitones}: at is 0..1 through the note and
+          semitones is the offset from midi + cents/100.
+        constraints: ["has at most 6 points", "is ordered by at"]
 
   - name: KeyEstimate
     description: >

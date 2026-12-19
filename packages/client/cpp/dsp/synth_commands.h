@@ -32,6 +32,14 @@ std::int64_t samplesFromMs(double ms, double sampleRateHz);
 bool postSchedule(SynthMailbox& mailbox, double busIndex, double frequencyHz,
                   double startMs, double endMs, double sampleRateHz);
 
+/// Post one tone whose pitch follows a path (INV-NOTES-274): `atMs` absolute
+/// on the engine clock, `semitones` off `frequencyHz`, paired by index. Past
+/// kMaxBendPoints the rest are dropped; a point before the start is held.
+bool postScheduleBent(SynthMailbox& mailbox, double busIndex, double frequencyHz,
+                      double startMs, double endMs, const double* atMs,
+                      const double* semitones, std::size_t count,
+                      double sampleRateHz);
+
 /// Post a passage of recorded audio to sound: which resident slot, how far
 /// into it to begin, and the span on the engine's clock (INV-NOTES-133).
 /// Milliseconds here too, because that is what the caller has.

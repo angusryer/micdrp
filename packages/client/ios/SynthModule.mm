@@ -68,6 +68,19 @@ RCT_EXPORT_MODULE(NativeSynth)
 
 - (void)schedule:(NSArray *)notes {
   for (NSDictionary *note in notes) {
+    NSArray *bendAtMs = note[@"bendAtMs"];
+    NSArray *bendSemitones = note[@"bendSemitones"];
+    // A bent tone is one voice following its path (INV-NOTES-274).
+    if ([bendAtMs isKindOfClass:[NSArray class]] &&
+        [bendSemitones isKindOfClass:[NSArray class]] && bendAtMs.count > 0) {
+      [_engine scheduleBus:[note[@"bus"] doubleValue]
+               frequencyHz:[note[@"frequencyHz"] doubleValue]
+                   startMs:[note[@"startMs"] doubleValue]
+                     endMs:[note[@"endMs"] doubleValue]
+                  bendAtMs:bendAtMs
+             bendSemitones:bendSemitones];
+      continue;
+    }
     [_engine scheduleBus:[note[@"bus"] doubleValue]
              frequencyHz:[note[@"frequencyHz"] doubleValue]
                  startMs:[note[@"startMs"] doubleValue]

@@ -14,6 +14,7 @@
  * because it is the only one nobody declared.
  */
 import { dropTooBriefToSing, mergeBends, type BendOptions } from './bends';
+import { traceBends, type TraceOptions } from './bendTrace';
 import { readPercussion, type Hit, type PercussionOptions } from './percussion';
 import {
   segmentNotes,
@@ -42,6 +43,8 @@ export interface ReadOptions {
   segment?: SegmentOptions;
   /** What counts as one note bending rather than two notes. */
   bends?: BendOptions;
+  /** How each note's bend and the slides between notes are read. */
+  trace?: TraceOptions;
   /** The shortest a note may be and still have been sung, in ms. */
   minArticulationMs?: number;
   percussion?: PercussionOptions;
@@ -65,20 +68,26 @@ const DECLARED_DRUMS: PercussionOptions = {
   maxClarity: 0.8
 };
 
+/**
+ * The notes of a take, each with the path its pitch took (INV-PITCH-030).
+ * The bends are traced over the same smoothed frames the notes were read
+ * from, so a note and its bend cannot disagree about what was sung.
+ */
+function readNotes(frames: readonly PitchFrame[], options: ReadOptions): NoteEvent[] {
+  const smoothed = smoothPitch([...frames], options.smooth);
+  const notes = dropTooBriefToSing(
+    mergeBends(segmentNotes(smoothed, options.segment), options.bends),
+    options.minArticulationMs
+  );
+  return traceBends(notes, smoothed, options.trace);
+}
+
 export function readTake(
   frames: readonly PitchFrame[],
   role: TakeRole,
   options: ReadOptions = {}
 ): Reading {
-  const notes = rolePlaysNotes(role)
-    ? dropTooBriefToSing(
-        mergeBends(
-          segmentNotes(smoothPitch([...frames], options.smooth), options.segment),
-          options.bends
-        ),
-        options.minArticulationMs
-      )
-    : [];
+  const notes = rolePlaysNotes(role) ? readNotes(frames, options) : [];
   const hits = rolePlaysHits(role)
     ? readPercussion(frames, {
         ...(role === 'drums' ? DECLARED_DRUMS : {}),

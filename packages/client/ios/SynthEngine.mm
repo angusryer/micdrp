@@ -184,6 +184,28 @@ constexpr double kRenderSampleRate = 48000.0;
                                            endMs, kRenderSampleRate)];
 }
 
+- (void)scheduleBus:(double)bus
+        frequencyHz:(double)frequencyHz
+            startMs:(double)startMs
+              endMs:(double)endMs
+           bendAtMs:(NSArray<NSNumber *> *)bendAtMs
+      bendSemitones:(NSArray<NSNumber *> *)bendSemitones {
+  if (!_running.load()) {
+    return;
+  }
+  const NSUInteger count =
+      MIN(MIN(bendAtMs.count, bendSemitones.count), (NSUInteger)micdrp::kMaxBendPoints);
+  double at[micdrp::kMaxBendPoints];
+  double semitones[micdrp::kMaxBendPoints];
+  for (NSUInteger i = 0; i < count; ++i) {
+    at[i] = bendAtMs[i].doubleValue;
+    semitones[i] = bendSemitones[i].doubleValue;
+  }
+  [self warnIfRefused:micdrp::postScheduleBent(_mailbox, bus, frequencyHz, startMs,
+                                               endMs, at, semitones, count,
+                                               kRenderSampleRate)];
+}
+
 - (double)loadSample:(double)slot
                 path:(NSString *)path
                error:(NSError **)error {

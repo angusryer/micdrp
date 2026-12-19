@@ -1,0 +1,59 @@
+# A bent note on the graph, in the ear and in the exported file. The reading
+# of the bend is pitch/invariants-bends.yml; this is what is done with it.
+# Its own file for the 150-line spec-file budget.
+invariants:
+  - id: INV-NOTES-273
+    description: A bent note is drawn with the path its pitch took
+    severity: major
+    check: >
+      A note carrying a bend is drawn as its bar with the bend traced
+      over it on the same pitch axis, so a scoop is seen rising into the
+      bar, a fall leaving it and a slide reaching the next note's lane.
+      Seen as written, the same path is drawn against the written length.
+      A note with no bend is drawn exactly as before. The graph menu turns
+      the tracing off and on, and turning it off changes nothing but what
+      is drawn. Verified by asserting a bent note's tracing is laid out at
+      the lanes its offsets name, and that hiding bends leaves the bars
+      as they were.
+
+      A piano roll that draws every note flat says the singer hit each
+      pitch dead on. The bend is what was sung; a bar alone is what the
+      note was rounded to.
+
+  - id: INV-NOTES-274
+    description: The melody played as sung bends where the voice did
+    severity: major
+    check: >
+      Played as sung, a bent note is one sound whose pitch follows the
+      path, not a run of separate tones, and a slide arrives at the next
+      note without a gap. Played as written, notes sound at their written
+      pitches without bends. A binary that cannot bend a voice plays the
+      held pitch. Verified by asserting the scheduled tone of a bent note
+      carries its path in absolute time, and that the engine's voice
+      changes frequency along it without restarting.
+
+      Heard as sung, a mismatch is meant to be the detector's fault
+      (INV-NOTES-026). Played flat, every scoop the detector got right
+      would sound like one it got wrong.
+
+  - id: INV-NOTES-275
+    description: An exported melody carries its bends as pitch bend
+    severity: minor
+    check: >
+      The MIDI file of a melody with bends declares a bend range of twelve
+      semitones and writes each bend as pitch-bend messages along its
+      path, returning to centre before the next note begins. A melody with
+      no bends writes no pitch-bend messages. Verified by parsing the file
+      and asserting the bend values follow the path within one step of
+      resolution.
+
+      The file is how a take leaves for a DAW. Without the bends it leaves
+      as a quantised sketch of itself.
+
+  - id: INV-NOTES-276
+    description: A take read before bends were kept is stale
+    severity: minor
+    check: >
+      The analysis version rises with bends, so a take read before it is
+      offered a re-read and gets its bends from its own recording.
+      Verified by asserting a take read at the previous version is stale.

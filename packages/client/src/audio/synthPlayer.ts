@@ -159,7 +159,15 @@ function createNativePlayer(
           bus,
           frequencyHz: midiToFrequency(note.midi),
           startMs: anchorMs + note.startMs,
-          endMs: anchorMs + note.endMs
+          endMs: anchorMs + note.endMs,
+          // A binary older than bends ignores these and plays the held pitch
+          // (INV-NOTES-274).
+          ...(note.glide != null && note.glide.length > 0
+            ? {
+                bendAtMs: note.glide.map((p) => anchorMs + p.atMs),
+                bendSemitones: note.glide.map((p) => p.semitones)
+              }
+            : {})
         }))
       );
     });

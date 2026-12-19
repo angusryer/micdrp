@@ -27,6 +27,28 @@ bool postSchedule(SynthMailbox& mailbox, double busIndex, double frequencyHz,
   return mailbox.post(c);
 }
 
+bool postScheduleBent(SynthMailbox& mailbox, double busIndex, double frequencyHz,
+                      double startMs, double endMs, const double* atMs,
+                      const double* semitones, std::size_t count,
+                      double sampleRateHz) {
+  SynthCommand c;
+  c.kind = SynthCommand::Kind::Schedule;
+  c.note = ScheduledNote{busFromIndex(busIndex),
+                         static_cast<float>(frequencyHz),
+                         samplesFromMs(startMs, sampleRateHz),
+                         samplesFromMs(endMs, sampleRateHz)};
+  const std::size_t kept = count < kMaxBendPoints ? count : kMaxBendPoints;
+  for (std::size_t i = 0; i < kept; ++i) {
+    const std::int64_t offset =
+        samplesFromMs(atMs[i], sampleRateHz) - c.note.startSample;
+    c.note.bend.points[i].offsetFrames =
+        static_cast<std::int32_t>(offset < 0 ? 0 : offset);
+    c.note.bend.points[i].semitones = static_cast<float>(semitones[i]);
+  }
+  c.note.bend.count = static_cast<std::uint8_t>(kept);
+  return mailbox.post(c);
+}
+
 bool postScheduleSample(SynthMailbox& mailbox, double busIndex, double slot,
                         double fromMs, double startMs, double endMs,
                         double sampleRateHz) {

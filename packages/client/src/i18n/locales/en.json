@@ -212,6 +212,8 @@
     "graphMenuOptionsWhy": "What each track sounds at, and in what voice",
     "graphMenuAnalysis": "Analysis",
     "graphMenuAnalysisWhy": "What was measured, and how it was read",
+    "graphMenuHideBends": "Hide bends",
+    "graphMenuShowBends": "Show bends",
     "harmonyAskAction": "Read the chords"
   },
   "dashboard": {

@@ -137,6 +137,8 @@ export function NoteShapeSection({
   // What governs the graph from outside it, behind one control on the rail
   // (INV-NOTES-229).
   const [menuOpen, setMenuOpen] = useState(false);
+  // Whether bent notes are traced over their bars (INV-NOTES-273).
+  const [showBends, setShowBends] = useState(true);
   // What every mark on that rail means, said in words (INV-NOTES-232).
   const [legendOpen, setLegendOpen] = useState(false);
   // A re-read reads the whole recording again, which takes long enough that
@@ -348,6 +350,7 @@ export function NoteShapeSection({
             // The whole recording, so a take that ran on after the last
             // note is not drawn as one that stopped there (INV-NOTES-108).
             toMs={detail.note?.durationMs}
+            showBends={showBends}
             // Where the music proper begins, from the bars rather than from
             // wherever the first note happens to start (INV-NOTES-210).
             // Marked, not hidden: they were sung (INV-NOTES-113).
@@ -498,6 +501,8 @@ export function NoteShapeSection({
           fromBottom={RAIL_MENU_BOTTOM}
           onOptions={onOptions}
           onDetails={onDetails}
+          showBends={showBends}
+          onToggleBends={() => setShowBends((shown) => !shown)}
         />
 
         {/* Named from what the rail is actually showing, so it describes this

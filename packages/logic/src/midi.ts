@@ -5,6 +5,7 @@
  * Jest and on-device alike. Returns the raw `.mid` bytes.
  */
 
+import { bendRangeBytes, noteBendMessages } from './midiBends';
 import type { NoteEvent } from './segmentation';
 
 export interface MidiOptions {
@@ -18,9 +19,13 @@ export interface MidiOptions {
 
 interface MidiEvent {
   tick: number;
-  /** 1 = note-on, 0 = note-off. */
-  kind: 0 | 1;
+  /**
+   * 0 = note-off, 1 = pitch bend, 2 = note-on: the order they go in at a
+   * tie, so a note ends, the bend is set for the next, and then it sounds.
+   */
+  kind: 0 | 1 | 2;
   midi: number;
+  /** Velocity for a note; the 14-bit value for a bend. */
   velocity: number;
 }
 
@@ -44,11 +49,15 @@ export function notesToMidi(
       options.velocity != null
         ? clamp(Math.round(options.velocity), 0, 127)
         : clamp(Math.round(note.clarity * 127), 1, 127);
-    events.push({ tick: onTick, kind: 1, midi: note.midi, velocity });
+    events.push({ tick: onTick, kind: 2, midi: note.midi, velocity });
     events.push({ tick: offTick, kind: 0, midi: note.midi, velocity: 0 });
+    for (const bend of noteBendMessages(note, ticksPerMs)) {
+      events.push({ tick: bend.tick, kind: 1, midi: 0, velocity: bend.value });
+    }
   }
+  const bends = events.some((ev) => ev.kind === 1);
 
-  // Order by tick; at a tie, emit note-offs before note-ons.
+  // Order by tick; at a tie, note-offs, then bends, then note-ons.
   events.sort((a, b) => a.tick - b.tick || a.kind - b.kind);
 
   const track: number[] = [];
@@ -64,12 +73,19 @@ export function notesToMidi(
     microsPerQuarter & 0xff
   );
 
+  // The bend range, only when something bends (INV-NOTES-275).
+  if (bends) {
+    track.push(...bendRangeBytes());
+  }
+
   let prevTick = 0;
   for (const ev of events) {
     pushVarLen(track, ev.tick - prevTick);
     prevTick = ev.tick;
-    if (ev.kind === 1) {
+    if (ev.kind === 2) {
       track.push(0x90, ev.midi & 0x7f, ev.velocity & 0x7f);
+    } else if (ev.kind === 1) {
+      track.push(0xe0, ev.velocity & 0x7f, (ev.velocity >> 7) & 0x7f);
     } else {
       track.push(0x80, ev.midi & 0x7f, 0x40);
     }

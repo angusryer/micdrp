@@ -25,6 +25,26 @@ export interface NoteEventDto {
    * one place that knows they can lack it (INV-PITCH-020).
    */
   loudnessDb: number | null;
+  /**
+   * The path the pitch took, relative to this note, where it bent
+   * (INV-PITCH-030). Absent on a note that held its pitch and on every note
+   * read before bends were kept.
+   */
+  bend?: { at: number; semitones: number }[];
+}
+
+/** A stored bend, or nothing where what is stored is not one. */
+function readBend(raw: unknown): NoteEventDto['bend'] {
+  if (!Array.isArray(raw)) {
+    return undefined;
+  }
+  const points = raw.filter(
+    (p): p is { at: number; semitones: number } =>
+      p != null &&
+      typeof (p as { at?: unknown }).at === 'number' &&
+      typeof (p as { semitones?: unknown }).semitones === 'number'
+  );
+  return points.length > 0 ? points : undefined;
 }
 
 /**
@@ -38,10 +58,15 @@ export function readMelody(raw: unknown): NoteEventDto[] {
   if (!Array.isArray(raw)) {
     return [];
   }
-  return (raw as NoteEventDto[]).map((note) => ({
-    ...note,
-    loudnessDb: typeof note.loudnessDb === 'number' ? note.loudnessDb : null
-  }));
+  return (raw as NoteEventDto[]).map((note) => {
+    const { bend, ...rest } = note;
+    const read = readBend(bend);
+    return {
+      ...rest,
+      loudnessDb: typeof note.loudnessDb === 'number' ? note.loudnessDb : null,
+      ...(read != null ? { bend: read } : {})
+    };
+  });
 }
 
 /** One struck sound — mirrors `logic`'s `Hit` field-for-field. */

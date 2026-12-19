@@ -50,6 +50,8 @@ export interface MelodyNote {
    * sets nothing, so absent means sung (INV-NOTES-246).
    */
   isWritten?: boolean;
+  /** The path the pitch took, through the note (INV-NOTES-273). */
+  bend?: readonly { at: number; semitones: number }[];
 }
 
 export interface MelodyLayoutOptions extends ScaleRequest {
@@ -104,6 +106,8 @@ export interface NoteRect {
   midi: number;
   /** True where a person wrote this note in rather than singing it. */
   isWritten?: boolean;
+  /** The note's bend, carried so the drawing can trace it (INV-NOTES-273). */
+  bend?: readonly { at: number; semitones: number }[];
 }
 
 export interface MelodyLayout {
@@ -186,7 +190,8 @@ export function layoutMelody(
       midi: n.midi,
       // Carried through so the drawing can say which notes came out of a
       // mouth and which were put there afterwards (INV-NOTES-246).
-      ...(n.isWritten === true ? { isWritten: true } : {})
+      ...(n.isWritten === true ? { isWritten: true } : {}),
+      ...(n.bend != null && n.bend.length > 0 ? { bend: n.bend } : {})
     };
   });
 

@@ -84,7 +84,9 @@ export function shiftTones(
       continue;
     }
     const startMs = Math.max(0, tone.startMs - offsetMs);
-    shifted.push({ ...tone, startMs, endMs });
+    // A bend is on the same clock as the tone, so it moves with it.
+    const glide = tone.glide?.map((p) => ({ ...p, atMs: p.atMs - offsetMs }));
+    shifted.push({ ...tone, startMs, endMs, ...(glide != null ? { glide } : {}) });
   }
   return shifted;
 }

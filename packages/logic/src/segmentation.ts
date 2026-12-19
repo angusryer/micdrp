@@ -7,6 +7,7 @@
  */
 
 import { READ_DEFAULTS } from './readDefaults';
+import type { BendPoint } from './bendPath';
 
 export interface PitchFrame {
   timestampMs: number;
@@ -60,6 +61,11 @@ export interface NoteEvent {
    * which is the overwhelming majority, so absent means sung.
    */
   isWritten?: boolean;
+  /**
+   * The path the pitch took, relative to this note, where it bent
+   * (INV-PITCH-030). Absent on a note that held its pitch.
+   */
+  bend?: BendPoint[];
 }
 
 export interface SegmentOptions {

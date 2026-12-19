@@ -1,0 +1,60 @@
+# How a note that bends keeps its bend. INV-PITCH-017/018 decide that a
+# voice on its way to a pitch is part of the note; these decide that the way
+# is not then thrown away. Its own file for the 150-line spec-file budget.
+invariants:
+  - id: INV-PITCH-030
+    description: A note keeps the path its pitch took
+    severity: major
+    check: >
+      A note whose pitch moved away from its held pitch by at least half a
+      semitone carries that movement as a bend: a short path of points,
+      each a position through the note (0 at its start, 1 at its end) and
+      an offset in semitones from the note's pitch. The path is the pitch
+      the voice actually took, simplified until it has no more than six
+      points, with movement narrower than vibrato ignored. A note that
+      held its pitch carries no bend at all. Verified by asserting a
+      scooped note carries a path starting below its pitch and arriving
+      at it, that a steady note with vibrato carries none, and that no
+      path ever exceeds six points.
+
+      Folding a scoop into its note (INV-PITCH-017) decides what note was
+      sung. It does not decide that how it was sung is noise. A singer who
+      slides into a note means the slide, and a reading that keeps only
+      the average has kept the least musical part of it.
+
+  - id: INV-PITCH-031
+    description: A slide between two notes is one gesture, not a staircase
+    severity: major
+    check: >
+      Where the voice travels continuously from one note to another more
+      than a semitone away, without a break, the passage between them is
+      read as the first note sliding into the second: its bend ends at
+      the second note's pitch and it lasts until the second note begins.
+      Brief readings in between that are moving rather than held, in the
+      same direction as the slide, are not notes of their own. Verified by
+      asserting a glide across five semitones reads as two notes, the
+      first carrying a bend that ends at the second's pitch, and that a
+      quick sung scale of held notes still reads as every note of it.
+
+      A whistled sweep crosses a semitone every few tens of milliseconds.
+      Read note by note it becomes a staircase of fragments, each too
+      brief to keep, and the gesture vanishes from the take entirely. What
+      tells a slide from a run is whether each fragment holds still: a run
+      arrives at each of its notes and a slide arrives at none of them.
+
+  - id: INV-PITCH-032
+    description: What kind of bend it was is read from the path, never stored
+    severity: minor
+    check: >
+      Whether a bend is a scoop (arriving from away), a fall or lift
+      (leaving at the end), a slide (ending at the next note's pitch) or
+      a bend and return (away and back inside the note) is decided from
+      the path and the note after it, every time it is asked. A note can
+      be more than one: a scoop and a fall. Verified by asserting each of
+      the four is named from a path made to be it, and that a note with
+      no bend is named none of them.
+
+      The path is the evidence and the names are a reading of it. Stored
+      side by side they could disagree, and an edit that moved the next
+      note would leave a slide recorded as ending somewhere it no longer
+      goes (Axiom 2).

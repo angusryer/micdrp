@@ -73,6 +73,22 @@ void testPostedNoteSoundsWhenAsked() {
   check(synth.activeVoices() == 1, "sounding once its moment comes");
 }
 
+// INV-NOTES-274: a bent tone crosses the mailbox whole, however many points
+// it was sent with — past six the rest are dropped rather than overrun.
+void testPostedBendIsBoundedAndSounds() {
+  Synth synth;
+  synth.configure(48000);
+  SynthMailbox box;
+  const double at[8] = {0, 10, 20, 30, 40, 50, 60, 70};
+  const double semis[8] = {-2, -1, 0, 1, 0, -1, 0, 1};
+  check(micdrp::postScheduleBent(box, 1, 440.0, 0.0, 100.0, at, semis, 8, 48000),
+        "a bent tone is accepted");
+  check(box.drain(synth) == 1, "a bent tone is delivered as one command");
+  std::vector<float> out(480);
+  synth.render(out.data(), out.size());
+  check(synth.activeVoices() == 1, "a bent tone sounds as one voice");
+}
+
 void testLevelAndClears() {
   Synth synth;
   synth.configure(48000);
@@ -98,6 +114,7 @@ int main() {
   testBusFromIndex();
   testSamplesFromMs();
   testPostedNoteSoundsWhenAsked();
+  testPostedBendIsBoundedAndSounds();
   testLevelAndClears();
 
   if (failures == 0) {

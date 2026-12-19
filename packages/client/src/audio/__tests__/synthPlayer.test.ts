@@ -64,6 +64,30 @@ describe('with the native module', () => {
     ]);
   });
 
+  it('sends a bent tone with its path on the engine clock (INV-NOTES-274)', async () => {
+    const synth = makeSynth();
+    const { createTonePlayer } = load(synth);
+    const { asSung } = require('logic') as typeof import('logic');
+
+    const tones = asSung([
+      {
+        midi: 69, cents: 0, startMs: 0, endMs: 500, durationMs: 500,
+        clarity: 1, loudnessDb: null,
+        bend: [{ at: 0, semitones: -2 }, { at: 0.2, semitones: 0 }]
+      }
+    ]);
+    createTonePlayer(MELODY_BUS).play(tones);
+    await flush();
+
+    expect(synth.schedule).toHaveBeenCalledWith([
+      {
+        bus: 1, frequencyHz: 440, startMs: 1050, endMs: 1550,
+        bendAtMs: [1050, 1150],
+        bendSemitones: [-2, 0]
+      }
+    ]);
+  });
+
   it('keeps peakGain meaning what it meant against the old players', async () => {
     const synth = makeSynth();
     const { createTonePlayer } = load(synth);

@@ -28,6 +28,14 @@ export type SynthNoteInput = {
   /** Absolute on the engine clock, as read by nowMs(). */
   startMs: Double;
   endMs: Double;
+  /**
+   * Where the pitch bends, absolute on the engine clock, paired by index
+   * with `bendSemitones` (offsets from `frequencyHz`). At most six points;
+   * absent for a tone that holds its pitch (INV-NOTES-274). A binary built
+   * before bends ignores both and plays the held pitch.
+   */
+  bendAtMs?: ReadonlyArray<Double>;
+  bendSemitones?: ReadonlyArray<Double>;
 };
 
 /** A passage of loaded audio to sound, on a bus, at a moment. */

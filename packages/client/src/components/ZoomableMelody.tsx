@@ -53,6 +53,8 @@ export interface ZoomableMelodyProps {
    * A fact about the arrangement, so editing a note leaves it alone.
    */
   pickupEndsMs?: number;
+  /** Trace each bent note's path over its bar (INV-NOTES-273). */
+  showBends?: boolean;
   /** Where the recording ended, when later than the last note (INV-NOTES-108). */
   toMs?: number;
   /** How many opening notes were counting rather than singing. */
@@ -153,6 +155,7 @@ export function ZoomableMelody({
   fromMs,
   toMs,
   pickupEndsMs,
+  showBends,
   countedNotes,
   header,
   headerHeight = 0,
@@ -449,6 +452,7 @@ export function ZoomableMelody({
             underlay={underlay}
             underlayColor={underlayColor}
             pickupEndsMs={pickupEndsMs}
+            showBends={showBends}
           />
           {children?.({
             contentWidth: layout.contentWidth,

@@ -44,6 +44,9 @@ export interface GraphMenuProps {
   onOptions?: () => void;
   /** What the take measured out to (INT-NOTES-023). */
   onDetails?: () => void;
+  /** Whether bent notes are traced, and how to change it (INV-NOTES-273). */
+  showBends?: boolean;
+  onToggleBends?: () => void;
 }
 
 export function GraphMenu({
@@ -52,7 +55,9 @@ export function GraphMenu({
   fromX,
   fromBottom,
   onOptions,
-  onDetails
+  onDetails,
+  showBends = true,
+  onToggleBends
 }: GraphMenuProps): React.JSX.Element | null {
   const { colors } = useTheme();
   const { t } = useTranslation();
@@ -85,7 +90,18 @@ export function GraphMenu({
       title: t('notes.graphMenuAnalysis'),
       onPress: go(onDetails),
       testID: 'menu-analysis'
-    }
+    },
+    ...(onToggleBends != null
+      ? [
+          {
+            key: 'bends',
+            icon: 'eye' as const,
+            title: t(showBends ? 'notes.graphMenuHideBends' : 'notes.graphMenuShowBends'),
+            onPress: go(onToggleBends),
+            testID: 'menu-bends'
+          }
+        ]
+      : [])
   ];
 
   if (!isOpen) {

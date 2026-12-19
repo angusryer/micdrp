@@ -43,7 +43,10 @@ export function notesAsWritten(
     clarity: note.clarity,
     // Kept, unlike the cents. Notation cannot say a note was fourteen cents
     // flat, but how loud it was sung is not a thing the grid changes.
-    loudnessDb: note.loudnessDb
+    loudnessDb: note.loudnessDb,
+    // Kept too: the path is through the note, 0 to 1, so it is drawn against
+    // the written length as readily as the sung one (INV-NOTES-273).
+    ...(note.bend != null ? { bend: note.bend } : {})
   }));
 }
 

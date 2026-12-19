@@ -209,6 +209,8 @@ void Synth::admit(std::int64_t blockStart, std::int64_t blockEnd) {
     v->bus = note.bus;
     v->phase = 0.0f;
     v->phaseStep = static_cast<float>(note.frequencyHz / sampleRate_);
+    v->baseStep = v->phaseStep;
+    v->bend = note.bend;
     v->startSample = note.startSample;
     v->endSample = note.endSample;
     v->envelope = 0.0f;
@@ -280,6 +282,11 @@ void Synth::render(float* out, std::size_t frames) {
         }
         ++v.sourcePos;
         continue;
+      }
+      // One voice following the path, never a new one: a restarted tone
+      // would click at every corner of the bend (INV-NOTES-274).
+      if (v.bend.count > 0) {
+        v.phaseStep = v.baseStep * bendRatioAt(v.bend, sample - v.startSample);
       }
       mix += waveSample(v.wave, v.phase, v.phaseStep, noiseState_) * level *
              kVoicePeak;

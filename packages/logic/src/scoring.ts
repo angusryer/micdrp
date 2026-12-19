@@ -14,6 +14,11 @@ export interface TargetNote {
   midi: number;
   startMs: number;
   endMs: number;
+  /**
+   * Where the pitch bends, on the same clock as startMs, in semitones from
+   * `midi` (INV-NOTES-274). Absent for a tone that holds its pitch.
+   */
+  glide?: { atMs: number; semitones: number }[];
 }
 
 /**
